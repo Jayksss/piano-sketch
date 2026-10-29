@@ -40,6 +40,17 @@ See public/omr/NOTICE.txt and public/omr/LICENSE. Model weights come from the pi
 
 The user's supplied screenshot was additionally processed locally with the same HOMR source/weights and Pyodide bridge, using ONNX Runtime's native CPU backend for verification: 15 measures, both hands, 16ths and dotted notes, chords, rests and accidentals. That result was rendered offline through the same OSMD renderer for visual inspection. This is not a claim of perfect transcription or a browser UI/audio test. User images and the generated score are excluded from the source repository.
 
+## Multi-image import and image export
+
+Select up to 20 PNG/JPG/WebP images (20 MB each). The UI lists natural filename order (1, 2, 10). One worker/model session handles all images sequentially. Only after every page succeeds are their MusicXML measures merged and applied. Cancellation or failure leaves the previous score intact. Page boundaries, divisions, meter and simultaneous staves are retained; incompatible staff layouts are rejected. Original references are shown in the same order.
+
+The imported score offers an image-save button. It engraves A4 pages independently of viewport width, then exports 1600 px wide PNGs on a white background. A single page downloads as PNG; multiple pages download in one ZIP with sequential filenames. SVG image URLs and temporary export nodes are released.
+
+Additional checks:
+
+    node tests/score-pages.test.cjs
+    node tests/image-export.test.cjs
+
 ## GitHub source backup
 
-This is the current authored source snapshot from Sites commit f1dfc85d26a650bee261d8a1a683f6a01eaa86ee. Model binaries, private test images, generated builds and credentials are excluded. The model preparation script restores the exact checkpoint assets required for browser recognition. The existing Sites project ID in .openai/hosting.json is retained for deployment continuity.
+This is the current authored source snapshot from Sites commit 752c5800c112f0d72d93c40d22a2ee7d0b2a62b4. Model binaries, private test images, generated builds and credentials are excluded. The model preparation script restores the exact checkpoint assets required for browser recognition. The existing Sites project ID in .openai/hosting.json is retained for deployment continuity.

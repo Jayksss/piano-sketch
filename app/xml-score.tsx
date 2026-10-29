@@ -1,12 +1,30 @@
 "use client";
 import {useEffect,useRef,useState} from 'react';
 import type {OpenSheetMusicDisplay} from 'opensheetmusicdisplay';
-export default function XMLScore({xml,beat}:{xml:string;beat:number}){
- const container=useRef<HTMLDivElement>(null),osmd=useRef<OpenSheetMusicDisplay|null>(null),[error,E]=useState('');
- useEffect(()=>{let cancelled=false;E('');let observer:ResizeObserver|undefined;let redraw:ReturnType<typeof setTimeout>;
-  (async()=>{try{const module=await import('opensheetmusicdisplay');if(cancelled||!container.current)return;container.current.innerHTML='';const view=new module.OpenSheetMusicDisplay(container.current,{autoResize:false,backend:'svg',drawTitle:true,drawComposer:true,drawPartNames:false,autoBeam:true,autoBeamOptions:xml.includes('<beats>6</beats><beat-type>8</beat-type>')?{groups:[[3,8]]}:undefined,newSystemFromXML:true,newPageFromXML:false});await view.load(xml);if(cancelled)return;osmd.current=view;view.render();observer=new ResizeObserver(()=>{clearTimeout(redraw);redraw=setTimeout(()=>{if(!cancelled)view.render()},150)});observer.observe(container.current)}catch{if(!cancelled)E('악보 표시 중 오류가 발생했습니다. MusicXML 파일로 저장해 확인해 주세요.')}})();
+import {zipSync} from 'fflate';
+function saveFile(blob:Blob,name:string){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}
+async function svgPng(svg:SVGSVGElement):Promise<Uint8Array>{
+ const copy=svg.cloneNode(true) as SVGSVGElement;copy.setAttribute('xmlns','http://www.w3.org/2000/svg');
+ const width=svg.viewBox.baseVal.width||parseFloat(svg.getAttribute('width')||'0'),height=svg.viewBox.baseVal.height||parseFloat(svg.getAttribute('height')||'0');
+ if(!(width>0&&height>0))throw Error('악보 이미지 크기를 읽지 못했습니다.');
+ const targetWidth=1600,targetHeight=Math.ceil(height/width*targetWidth);if(targetHeight>8000)throw Error('한 페이지가 너무 깁니다. 악보 페이지 구성을 확인해 주세요.');
+ copy.setAttribute('width',String(width));copy.setAttribute('height',String(height));
+ const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml;charset=utf-8'}));
+ try{const image=new Image();image.src=url;await image.decode();const canvas=document.createElement('canvas');canvas.width=targetWidth;canvas.height=targetHeight;const c=canvas.getContext('2d');if(!c)throw Error('이미지 저장을 지원하지 않는 브라우저입니다.');c.fillStyle='white';c.fillRect(0,0,canvas.width,canvas.height);c.drawImage(image,0,0,canvas.width,canvas.height);const blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('PNG 변환 실패')),'image/png'));return new Uint8Array(await blob.arrayBuffer())}finally{URL.revokeObjectURL(url)}
+}
+export default function XMLScore({xml,beat,title}:{xml:string;beat:number;title:string}){
+ const container=useRef<HTMLDivElement>(null),osmd=useRef<OpenSheetMusicDisplay|null>(null),[error,E]=useState(''),[ready,Ready]=useState(false),[saving,Saving]=useState(false),[message,Message]=useState('');
+ useEffect(()=>{let cancelled=false;E('');Ready(false);Message('');let observer:ResizeObserver|undefined;let redraw:ReturnType<typeof setTimeout>;
+  (async()=>{try{const module=await import('opensheetmusicdisplay');if(cancelled||!container.current)return;container.current.innerHTML='';const view=new module.OpenSheetMusicDisplay(container.current,{autoResize:false,backend:'svg',drawTitle:true,drawComposer:true,drawPartNames:false,autoBeam:true,autoBeamOptions:xml.includes('<beats>6</beats><beat-type>8</beat-type>')?{groups:[[3,8]]}:undefined,newSystemFromXML:true,newPageFromXML:false});await view.load(xml);if(cancelled)return;osmd.current=view;view.render();Ready(true);observer=new ResizeObserver(()=>{clearTimeout(redraw);redraw=setTimeout(()=>{if(!cancelled)try{view.render()}catch{E('악보 크기를 조정하지 못했습니다.')}},150)});observer.observe(container.current)}catch{if(!cancelled)E('악보 표시 중 오류가 발생했습니다. MusicXML 파일로 저장해 확인해 주세요.')}})();
   return()=>{cancelled=true;clearTimeout(redraw);observer?.disconnect();osmd.current=null};
  },[xml]);
  useEffect(()=>{const view=osmd.current;if(!view?.cursor)return;try{if(beat<0){view.cursor.hide();return}const cursor=view.cursor;cursor.reset();let steps=0;while(!cursor.Iterator.EndReached&&cursor.Iterator.CurrentSourceTimestamp.RealValue*4<beat&&steps++<10000)cursor.next();if(!cursor.Iterator.EndReached)cursor.show()}catch{}},[beat]);
- return <div className="xml-score">{error&&<p role="alert">{error}</p>}<div ref={container}/></div>
+ async function exportImages(){
+  Saving(true);Message('저장할 악보 페이지를 준비하고 있습니다…');const host=document.createElement('div');host.style.cssText='position:fixed;left:-100000px;top:0;width:1100px;background:white;pointer-events:none;';host.setAttribute('aria-hidden','true');document.body.appendChild(host);
+  try{await document.fonts.ready;const {OpenSheetMusicDisplay}=await import('opensheetmusicdisplay');const view=new OpenSheetMusicDisplay(host,{autoResize:false,backend:'svg',pageFormat:'A4_P',drawTitle:true,drawComposer:true,drawPartNames:false,autoBeam:true,autoBeamOptions:xml.includes('<beats>6</beats><beat-type>8</beat-type>')?{groups:[[3,8]]}:undefined,newSystemFromXML:true,newPageFromXML:true});await view.load(xml);view.render();view.cursor?.hide();const pages=Array.from(host.querySelectorAll('svg'));if(!pages.length)throw Error('저장할 악보가 없습니다.');const name=(title||'piano-score').replace(/[<>:"/\\|?*\u0000-\u001f]/g,'_').replace(/[. ]+$/,'').slice(0,100)||'piano-score';const files:Record<string,Uint8Array>={};
+   for(let i=0;i<pages.length;i++){Message(`악보 이미지 만드는 중 · ${i+1} / ${pages.length}페이지`);files[`${name}-${String(i+1).padStart(2,'0')}.png`]=await svgPng(pages[i])}
+   const names=Object.keys(files);if(names.length===1)saveFile(new Blob([files[names[0]] as BlobPart],{type:'image/png'}),`${name}-악보.png`);else saveFile(new Blob([zipSync(files,{level:0}) as BlobPart],{type:'application/zip'}),`${name}-악보이미지.zip`);Message(`${pages.length}페이지 악보 이미지를 저장했습니다.${pages.length>1?' ZIP 안에 파일명 순으로 PNG가 들어 있어요.':''}`);
+  }catch(e){Message(e instanceof Error?e.message:'이미지를 저장하지 못했습니다.')}finally{host.remove();Saving(false)}
+ }
+ return <section><div className="xml-export-bar"><button className="outline" disabled={!ready||saving} onClick={exportImages}>{saving?'이미지 생성 중…':'↓ 악보 이미지로 저장'}</button><span role="status" aria-live="polite">{message||'PNG로 저장 · 여러 페이지는 ZIP으로 한 번에 저장'}</span></div><div className="xml-score">{error&&<p role="alert">{error}</p>}<div ref={container}/></div></section>
 }

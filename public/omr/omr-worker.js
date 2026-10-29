@@ -321,6 +321,8 @@ self.onmessage = async ({ data }) => {
       const inModels = runTimes.reduce((sum, t) => sum + (t?.ms ?? 0), 0);
       post({ type: "log", msg: `Page in ${ms} ms: ${parts.join(", ")}; Python ${Math.round(ms - inModels)} ms` });
       post({ type: "result", id: data.id, xml, ms });
+      // Keep models warm across pages, but release page input/output files.
+      for (const file of [path, path.replace(/\.png$/, ".musicxml")]) { try { pyodide.FS.unlink(file); } catch {} }
     }
   } catch (e) {
     post({ type: "error", id: data.id, msg: String(e && e.message ? e.message : e) });
