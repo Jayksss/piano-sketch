@@ -1,5 +1,5 @@
 export type XmlNote={id:string;step:number;beat:number;dur:number;hand:number;alt:number;rest:boolean;sourceIndex:number;tieStart?:boolean;tieStop?:boolean;part:number;staff:number};
-export type Measure={start:number;length:number;beats:number;beatType:number;number:string};
+export type Measure={start:number;length:number;beats:number;beatType:number;number:string;pageStart?:boolean};
 export type ParsedScore={title:string;notes:XmlNote[];bpm:number;meter:number;bars:number;measures:Measure[];xml:string};
 const child=(e:Element,name:string)=>Array.from(e.children||e.childNodes).find((v):v is Element=>v.nodeType===1&&(v as Element).tagName===name);
 const text=(e:Element|undefined,name:string,fallback='')=>e?child(e,name)?.textContent||fallback:fallback;
@@ -34,7 +34,7 @@ export function parseMusicXML(xml:string,Parser:typeof DOMParser=DOMParser):Pars
      notes.push({id:'xml-'+index,step,beat:start,dur,hand:staff>1?1:Math.min(1,partIndex),alt:number(pitch,'alter',0),rest,sourceIndex:index,part:partIndex,staff,tieStart:ties.some(t=>t.getAttribute('type')==='start'),tieStop:ties.some(t=>t.getAttribute('type')==='stop')});
     }
    }
-   return{notes,end,beats,beatType,hasTime,implicit:measure.getAttribute('implicit')==='yes',number:measure.getAttribute('number')||''};
+   return{notes,end,beats,beatType,hasTime,pageStart:children(measure,'print').some(p=>p.getAttribute('new-page')==='yes'),implicit:measure.getAttribute('implicit')==='yes',number:measure.getAttribute('number')||''};
   });
  });
  const count=Math.max(...partMeasures.map(p=>p.length));if(count>512)throw Error('512마디 이하 악보를 사용해 주세요.');
@@ -42,7 +42,7 @@ export function parseMusicXML(xml:string,Parser:typeof DOMParser=DOMParser):Pars
  for(let i=0;i<count;i++){
   const present=partMeasures.map(p=>p[i]).filter(Boolean),base=present.find(p=>p.hasTime)||present[0],nominal=base.beats*4/base.beatType,maxEnd=Math.max(...present.map(p=>p.end));
   const length=present.every(p=>p.implicit)&&maxEnd>0?maxEnd:Math.max(nominal,maxEnd);
-  measures.push({start,length,beats:base.beats,beatType:base.beatType,number:base.number||String(i+1)});
+  measures.push({start,length,beats:base.beats,beatType:base.beatType,number:base.number||String(i+1),pageStart:i===0||present.some(p=>p.pageStart)});
   for(const p of present)for(const n of p.notes)notes.push({...n,beat:n.beat+start});start+=length;
  }
  if(!notes.some(n=>!n.rest))throw Error('재생 가능한 음표를 인식하지 못했습니다. 기존 악보를 유지합니다.');

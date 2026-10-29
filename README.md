@@ -51,6 +51,14 @@ Additional checks:
     node tests/score-pages.test.cjs
     node tests/image-export.test.cjs
 
+## Audio playback and page following
+
+Playback uses one reusable AudioContext, verifies that the context is running after a user gesture, and reports blocked/interrupted output instead of silently advancing. Notes are scheduled in a 700ms look-ahead window; volume, an output-level meter and a test-tone button are provided. The sound is synthesized. Invalid note times are reported explicitly.
+
+Imported scores render as A4 pages with previous/next and a page selector. Only the selected page is displayed. Automatic page following uses the audio clock and the actual engraved measure-to-page layout, mapped back to the playback timeline. Cursor updates move forward incrementally and align underfull measures to avoid timing drift. Manual page navigation during playback disables following until it is re-enabled. Original reference images also show one page at a time and follow source-page markers during playback. Image export still saves all pages.
+
+Checks: node tests/piano-player.test.cjs and node tests/page-follow.test.cjs. The PCM render test verifies a finite, non-zero audible waveform and a silent release tail; it does not assert the user device or browser tab is unmuted.
+
 ## GitHub source backup
 
-This is the current authored source snapshot from Sites commit 752c5800c112f0d72d93c40d22a2ee7d0b2a62b4. Model binaries, private test images, generated builds and credentials are excluded. The model preparation script restores the exact checkpoint assets required for browser recognition. The existing Sites project ID in .openai/hosting.json is retained for deployment continuity.
+This is the current authored source snapshot from Sites commit ffb55a36f71753c942cb4deb0db2e4cdf914e10b. Model binaries, private test images, generated builds and credentials are excluded. The model preparation script restores the exact checkpoint assets required for browser recognition. The existing Sites project ID in .openai/hosting.json is retained for deployment continuity.

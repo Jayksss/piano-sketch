@@ -159,6 +159,9 @@ importers:
       vite:
         specifier: 8.0.13
         version: 8.0.13(@types/node@22.19.19)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)
+      web-audio-engine:
+        specifier: ^0.13.4
+        version: 0.13.4
       wrangler:
         specifier: 4.92.0
         version: 4.92.0(@cloudflare/workers-types@4.20260515.1)
@@ -3033,6 +3036,11 @@ packages:
     resolution: {integrity: sha512-hsU18Ae8CDTR6Kgu9DYf0EbCr/a5iGL0rytQDobUcdpYOKokk8LEjVphnXkDkgpi0wYVsqrXuP0bZxJaTqdgoA==}
     engines: {node: '>= 0.4'}
 
+  audio-type@1.0.2:
+    resolution: {integrity: sha512-vEbOFc2+he+/b5tLmnBINnHUYb3GDzW5tNPa9DHdyKdyLxO0w3V1Dtr9wjLswPXByCCt9uTRu6IzHZ/J/Om4uw==}
+    engines: {node: '>=4'}
+    hasBin: true
+
   available-typed-arrays@1.0.7:
     resolution: {integrity: sha512-wvUjBtSGN7+7SjNpq/9M2Tg350UZD3q62IFZLbRAR1bSMlCo1ZaeW+BJ+D090e4hIIZLBcTDWe4Mh4jvUDajzQ==}
     engines: {node: '>= 0.4'}
@@ -3069,6 +3077,15 @@ packages:
 
   bindings@1.5.0:
     resolution: {integrity: sha512-p2q/t/mhvuOj/UeLlV6566GD/guowlr0hHxClI0W9m7MWYkL1F0hLo+0Aexs9HSPCtR1SXQ0TD3MMKrXZajbiQ==}
+
+  biquad-coeffs-webaudio-v1@1.2.0:
+    resolution: {integrity: sha512-ozb34pekehZ8XmQFv4se+osI4GZYICOxkjgfD3YG0uxfvWmbZp4FSInNBZfTDTam7Sd3Chq2exlqasX+df14Tg==}
+
+  biquad-coeffs-webaudio-v2@1.2.0:
+    resolution: {integrity: sha512-xdK2tWv6AKab8sqnCgFBleJaxOHpW1HeY2tManUU2bpYYJFE2xhNHVVmKhroXZq2lfy7rjNNJOHK4Gm2y7LgIQ==}
+
+  biquad-coeffs-webaudio@1.2.0:
+    resolution: {integrity: sha512-wLvCRy6dt5/KJBiViyzqFn2zf/mQnXvSfUbAXnD1U2sC+AG3AQY29N3dHJgnoDBytQMcjkuYguV/90m0BTcUOg==}
 
   bit-twiddle@1.0.2:
     resolution: {integrity: sha512-B9UhK0DKFZhoTFcfvAzhqsjStvGJp9vYWf3+6SNTtdSQnvIgfkHbgHrg/e4+TH71N2GDu8tpmCVoyfrL1d7ntA==}
@@ -3751,6 +3768,9 @@ packages:
     resolution: {integrity: sha512-dKx12eRCVIzqCxFGplyFKJMPvLEWgmNtUrpTiJIR5u97zEhRG8ySrtboPHZXx7daLxQVrl643cTzbab2tkQjxg==}
     engines: {node: '>= 0.4'}
 
+  fourier-transform@1.1.2:
+    resolution: {integrity: sha512-TjdHddt7Wul3RXvm3O5euI64aAzUPhE1rqzuAFsIu7Puyny6CNLgL8bbKtYoIK71HSF90o+9WjUmRsXmYGYD0Q==}
+
   fs-constants@1.0.0:
     resolution: {integrity: sha512-y6OAwoSIf7FyjMIv94u+b5rdheZEjzR63GTyZJm5qh4Bi+2YgwLCcI/fPFZkL5PSixOt6ZNKm+w+Hfp/Bciwow==}
 
@@ -3987,6 +4007,10 @@ packages:
     resolution: {integrity: sha512-1pC6N8qWJbWoPtEjgcL2xyhQOP491EQjeUo3qTKcmV8YSDDJrOepfG8pcC7h/QgnQHYSv0mJ3Z/ZWxmatVrysg==}
     engines: {node: '>= 0.4'}
 
+  is-flac@1.1.3:
+    resolution: {integrity: sha512-6tkSCHA0gLSL3x5kMwbrfrG6HVWn9tWnhgOccc2GjWg7WT6LoaX/2yW2NXQjuNyUwOnRuG1MTx1iGRw66q9LLA==}
+    engines: {node: '>=4'}
+
   is-generator-function@1.1.2:
     resolution: {integrity: sha512-upqt1SkGkODW9tsGNG5mtXTXtECizwtS2kA161M+gJPc1xdb/Ax629af6YrTwcOeQHbewrPNlE5Dx7kzvXTizA==}
     engines: {node: '>= 0.4'}
@@ -3995,9 +4019,17 @@ packages:
     resolution: {integrity: sha512-xelSayHH36ZgE7ZWhli7pW34hNbNl8Ojv5KVmkJD4hBdD3th8Tfk9vYasLM+mXWOZhFkgZfxhLSnrwRr4elSSg==}
     engines: {node: '>=0.10.0'}
 
+  is-m4a@1.1.1:
+    resolution: {integrity: sha512-Avv6n972chuHNXbB32W5zB4DIRi/JiZMjySToKHTfAYmK4wOYrLFIJ98J9F2IYClamtU0ytm4lngVYqb46P1Sg==}
+    engines: {node: '>=4'}
+
   is-map@2.0.3:
     resolution: {integrity: sha512-1Qed0/Hr2m+YqxnM09CjA2d/i6YZNfF6R2oRAOj36eUdS6qIV/huPJNSEpKbupewFs+ZsJlxsjjPbc0/afW6Lw==}
     engines: {node: '>= 0.4'}
+
+  is-mp3@1.1.4:
+    resolution: {integrity: sha512-qufa5BQ1Q3qYPVvf1m+P+fEs1FZeZRYbqFUy1b5WCz+pr2Qnn4bFLTRUYxhhVn0Iwke2odiWG4pPEZmeqmHEXg==}
+    engines: {node: '>=4'}
 
   is-negative-zero@2.0.3:
     resolution: {integrity: sha512-5KoIu2Ngpyek75jXodFvnafB6DJgr3u8uuK0LEZJjrU19DrMD3EVERaR8sjz8CCGgpZvxPl9SuE1GMVPFHx1mw==}
@@ -4010,6 +4042,10 @@ packages:
   is-number@7.0.0:
     resolution: {integrity: sha512-41Cifkg6e8TylSpdtTpeLVMqvSBEVzTttHvERD741+pnZ8ANv0004MRL43QKPDlK9cGvNp6NZWZUBlbGXYxxng==}
     engines: {node: '>=0.12.0'}
+
+  is-ogg@1.1.3:
+    resolution: {integrity: sha512-xrAzy3FyDhEybbfFbHEgSNdLt6IMnGnvHqJAFyt7cU0riuVnt/p+ve6Z5UjC6u7hTeCz4jzihdXxgTuA0aO9/w==}
+    engines: {node: '>=4'}
 
   is-potential-custom-element-name@1.0.1:
     resolution: {integrity: sha512-bCYeRA2rVibKZd+s2625gGnGF/t7DSqDs4dP7CrLA1m7jKWz6pps0LpYLJN8Q64HtmPKJ1hrN3nzPNKFEKOUiQ==}
@@ -4037,6 +4073,10 @@ packages:
   is-typed-array@1.1.15:
     resolution: {integrity: sha512-p3EcsicXjit7SaskXHs1hA91QxgTw46Fv6EFKKGS5DRFLD8yKnohjF3hxoju94b/OcMZoQukzpPpBE9uLVKzgQ==}
     engines: {node: '>= 0.4'}
+
+  is-wav@1.1.3:
+    resolution: {integrity: sha512-DORUItB3VpzeNCNKJfLoHRaoI+9Kc63cc6dd5qwzPjTc+A4AZ1FHCxmT/9txWacpa+J3gQqYrjvbVXDnLwkwnA==}
+    engines: {node: '>=4'}
 
   is-weakmap@2.0.2:
     resolution: {integrity: sha512-K5pXYOm9wqY1RgjpL3YTkF39tni1XajUIkawTLUo9EZEVUFga5gSQJF8nNS7ZwJQ02y+1YCNYcMh+HIf1ZqE+w==}
@@ -4502,6 +4542,9 @@ packages:
       sass:
         optional: true
 
+  nmap@1.1.0:
+    resolution: {integrity: sha512-Mczjm9cSruux65U7fh6mWiSEpfmqVZFY5M4zGXz5VBI9tSFqrdLSqegeqC/IiUDh8mbC8JUF948bJz1VogdVyQ==}
+
   node-abi@3.101.0:
     resolution: {integrity: sha512-bkb/RkuWCE64eWu1PCh3Fu2pGc9mKRs+kOE+FU2bGHRYlQa86/D321DSATV54AsCQMKz3/xSt9sRgraZTpqdhQ==}
     engines: {node: '>=10'}
@@ -4628,6 +4671,10 @@ packages:
   picomatch@4.0.7:
     resolution: {integrity: sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==}
     engines: {node: '>=12'}
+
+  pify@3.0.0:
+    resolution: {integrity: sha512-C3FsVNH1udSEX48gGX1xfvwTWfsYWj5U+8/uK15BGzIGrKoUpghX8hWZwa/OFnakBiiVNmBvemTJR5mcy7iPcg==}
+    engines: {node: '>=4'}
 
   possible-typed-array-names@1.1.0:
     resolution: {integrity: sha512-/+5VFTchJDoVj3bhoqi6UeymcD00DAwb1nJwamzPvHEszJ4FpF6SNNbUbOS8yI56qHzdV8eK0qEfOSiodkTdxg==}
@@ -4787,6 +4834,10 @@ packages:
     resolution: {integrity: sha512-sfWGGfavi0xr8Pg0sVsyHMAOziVYKgPLNrS7ig+ivMNb3wbCBw3KxtflsGBAwD3gYQlE/AEZsTLgToRrSCjb0Q==}
     engines: {node: '>=0.10.0'}
 
+  read-chunk@2.1.0:
+    resolution: {integrity: sha512-QQqB2O9KX/BnztP1xkTRsBxABcWHCXTqQYmEm/DdNId1nw+leKkZvV/g5oCKUrXolGtU3zouoIxMLToAYyDgDw==}
+    engines: {node: '>=4'}
+
   readable-stream@1.0.34:
     resolution: {integrity: sha512-ok1qVCJuRkNmvebYikljxJA/UEsKwLl2nI1OmaqAu4/UE+h0wKCHok4XkL/gvi39OacXvw59RJUOFUkDib2rHg==}
 
@@ -4896,6 +4947,10 @@ packages:
     peerDependenciesMeta:
       webpack:
         optional: true
+
+  scijs-window-functions@2.0.2:
+    resolution: {integrity: sha512-VpMbP/mqbwOqZgSdkNRQgn/0sPrx0r5yhG99lyenoYFaw45vKN3BmTLNSaTaEV7d7s6s8viSaKR4uhOa+lsbFg==}
+    deprecated: This package has been renamed 'window-function'. The API is otherwise the same. Please switch.
 
   semver@6.3.1:
     resolution: {integrity: sha512-BR7VvDCVHO+q2xBEWskxS6DJE1qRnb7DxzUrogb71CWoSficBxYsiAGd+Kl0mmq/MprG9yArRkyrQxTO6XjMzA==}
@@ -5382,6 +5437,16 @@ packages:
   watchpack@2.6.3:
     resolution: {integrity: sha512-s3NZy0QpTY9qGqzc0wtz4qI28z3+5qKbbAec4MV4G9N3CfgZ9wgvQRr0cl2jh/tqkWG1NWHkmVMHZpCamev5Wg==}
     engines: {node: '>=10.13.0'}
+
+  wav-decoder@1.3.0:
+    resolution: {integrity: sha512-4U6O/JNb1dPO90CO2YMTQ5N2plJcntm39vNMvRq9VZ4Vy5FzS7Lnx95N2QcYUyKYcZfCbhI//W3dSHA8YnOQyQ==}
+
+  wav-encoder@1.3.0:
+    resolution: {integrity: sha512-FXJdEu2qDOI+wbVYZpu21CS1vPEg5NaxNskBr4SaULpOJMrLE6xkH8dECa7PiS+ZoeyvP7GllWUAxPN3AvFSEw==}
+
+  web-audio-engine@0.13.4:
+    resolution: {integrity: sha512-ZglW6UMlHXXzHhHiMjhr6qMT1Jwg9OydRo1lg6T864+SaoPUnJtvD6AW4uWa+Gl++Cw8CkpIk/5Arc5QiKugJA==}
+    engines: {node: '>= 4.0.0'}
 
   web-vitals@4.2.4:
     resolution: {integrity: sha512-r4DIlprAGwJ7YM11VZp4R884m0Vmgr6EAKe3P+kO0PPj3Unqyvv59rczf6UiGcb9Z8QxZVcqKNwv/g0WNdWwsw==}
@@ -7876,6 +7941,15 @@ snapshots:
 
   async-function@1.0.0: {}
 
+  audio-type@1.0.2:
+    dependencies:
+      is-flac: 1.1.3
+      is-m4a: 1.1.1
+      is-mp3: 1.1.4
+      is-ogg: 1.1.3
+      is-wav: 1.1.3
+      read-chunk: 2.1.0
+
   available-typed-arrays@1.0.7:
     dependencies:
       possible-typed-array-names: 1.1.0
@@ -7903,6 +7977,16 @@ snapshots:
     dependencies:
       file-uri-to-path: 1.0.0
     optional: true
+
+  biquad-coeffs-webaudio-v1@1.2.0: {}
+
+  biquad-coeffs-webaudio-v2@1.2.0:
+    dependencies:
+      biquad-coeffs-webaudio-v1: 1.2.0
+
+  biquad-coeffs-webaudio@1.2.0:
+    dependencies:
+      biquad-coeffs-webaudio-v2: 1.2.0
 
   bit-twiddle@1.0.2:
     optional: true
@@ -8730,6 +8814,8 @@ snapshots:
     dependencies:
       is-callable: 1.2.7
 
+  fourier-transform@1.1.2: {}
+
   fs-constants@1.0.0:
     optional: true
 
@@ -8974,6 +9060,8 @@ snapshots:
     dependencies:
       call-bound: 1.0.4
 
+  is-flac@1.1.3: {}
+
   is-generator-function@1.1.2:
     dependencies:
       call-bound: 1.0.4
@@ -8986,7 +9074,11 @@ snapshots:
     dependencies:
       is-extglob: 2.1.1
 
+  is-m4a@1.1.1: {}
+
   is-map@2.0.3: {}
+
+  is-mp3@1.1.4: {}
 
   is-negative-zero@2.0.3: {}
 
@@ -8996,6 +9088,8 @@ snapshots:
       has-tostringtag: 1.0.2
 
   is-number@7.0.0: {}
+
+  is-ogg@1.1.3: {}
 
   is-potential-custom-element-name@1.0.1: {}
 
@@ -9026,6 +9120,8 @@ snapshots:
   is-typed-array@1.1.15:
     dependencies:
       which-typed-array: 1.1.24
+
+  is-wav@1.1.3: {}
 
   is-weakmap@2.0.2: {}
 
@@ -9398,6 +9494,8 @@ snapshots:
       - '@types/node'
       - babel-plugin-macros
 
+  nmap@1.1.0: {}
+
   node-abi@3.101.0:
     dependencies:
       semver: 7.8.5
@@ -9552,6 +9650,8 @@ snapshots:
   picomatch@2.3.2: {}
 
   picomatch@4.0.7: {}
+
+  pify@3.0.0: {}
 
   possible-typed-array-names@1.1.0: {}
 
@@ -9767,6 +9867,11 @@ snapshots:
 
   react@19.2.6: {}
 
+  read-chunk@2.1.0:
+    dependencies:
+      pify: 3.0.0
+      safe-buffer: 5.2.1
+
   readable-stream@1.0.34:
     dependencies:
       core-util-is: 1.0.3
@@ -9894,8 +9999,7 @@ snapshots:
 
   safe-buffer@5.1.2: {}
 
-  safe-buffer@5.2.1:
-    optional: true
+  safe-buffer@5.2.1: {}
 
   safe-push-apply@1.0.0:
     dependencies:
@@ -9938,6 +10042,8 @@ snapshots:
       ajv-keywords: 5.1.0(ajv@8.20.0)
     optionalDependencies:
       webpack: 5.112.2(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@22.19.19))
+
+  scijs-window-functions@2.0.2: {}
 
   semver@6.3.1: {}
 
@@ -10533,6 +10639,20 @@ snapshots:
   watchpack@2.6.3:
     dependencies:
       graceful-fs: 4.2.11
+
+  wav-decoder@1.3.0: {}
+
+  wav-encoder@1.3.0: {}
+
+  web-audio-engine@0.13.4:
+    dependencies:
+      audio-type: 1.0.2
+      biquad-coeffs-webaudio: 1.2.0
+      fourier-transform: 1.1.2
+      nmap: 1.1.0
+      scijs-window-functions: 2.0.2
+      wav-decoder: 1.3.0
+      wav-encoder: 1.3.0
 
   web-vitals@4.2.4: {}
 
