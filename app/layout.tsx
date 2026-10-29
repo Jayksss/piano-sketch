@@ -1,0 +1,1 @@
+import "./globals.css"; export const metadata={title:"Piano Sketch · 나의 작은 작곡실",description:"클릭으로 만드는 나만의 피아노 악보"}; export default function Layout({children}:{children:React.ReactNode}){return <html lang="ko"><body>{children}</body></html>}
