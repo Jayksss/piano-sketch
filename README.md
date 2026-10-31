@@ -82,6 +82,10 @@ Checks: node tests/piano-player.test.cjs and node tests/page-follow.test.cjs. Th
 
 ‘피아노 음색’에서 클래식(기존 음색), 소프트 펠트(따뜻한 저배음), 브라이트(밝고 빠른 고배음), 드림 피아노(은은한 코러스와 긴 잔향) 중 선택할 수 있습니다. 모두 직접 합성한 피아노 계열 음색이며 별도의 샘플/모델 다운로드는 없습니다. 선택은 이 브라우저에 기억됩니다. 정지한 상태에서 음색을 바꾸고 ‘음색 미리 듣기’를 누르면 짧은 아르페지오와 화음으로 비교할 수 있습니다. 미리 듣기와 곡 재생은 같은 음색 설정을 사용하며 메트로놈 소리는 일정하게 유지합니다.
 
+### 추가 감성 음색
+
+기존 4종에 문라이트(부드러운 발라드), 벨벳 그랜드(풍성한 배음), 별빛 셀레스타(영롱한 오르골), 오로라(느린 어택과 은은한 코러스)를 더해 총 8종입니다. 모두 직접 합성한 음색입니다. 음색 미리 듣기는 같은 짧은 창작 멜로디와 왼손 반주를 사용합니다. 기존 실시간 재생 엔진은 그대로 유지합니다.
+
 ## GitHub source backup
 
-This is the current authored source snapshot from Sites commit 5e86312f8d005e19b3acebcc9b7947f6f94c9add. Model binaries, private test images, generated builds and credentials are excluded. The model preparation script restores the exact checkpoint assets required for browser recognition. The existing Sites project ID in .openai/hosting.json is retained for deployment continuity.
+This is the current authored source snapshot from Sites commit f54c90c597dc559c1b6ac8e25ffaf0c4f9357dd0. Model binaries, private test images, generated builds and credentials are excluded. The model preparation script restores the exact checkpoint assets required for browser recognition. The existing Sites project ID in .openai/hosting.json is retained for deployment continuity.
