@@ -1,4 +1,4 @@
-export type XmlNote={id:string;step:number;beat:number;dur:number;hand:number;alt:number;rest:boolean;sourceIndex:number;tieStart?:boolean;tieStop?:boolean;part:number;staff:number};
+export type XmlNote={id:string;step:number;beat:number;dur:number;hand:number;alt:number;rest:boolean;sourceIndex:number;finger?:string;tieStart?:boolean;tieStop?:boolean;part:number;staff:number};
 export type Measure={start:number;length:number;beats:number;beatType:number;number:string;pageStart?:boolean};
 export type ParsedScore={title:string;notes:XmlNote[];bpm:number;meter:number;bars:number;measures:Measure[];xml:string};
 const child=(e:Element,name:string)=>Array.from(e.children||e.childNodes).find((v):v is Element=>v.nodeType===1&&(v as Element).tagName===name);
@@ -31,7 +31,7 @@ export function parseMusicXML(xml:string,Parser:typeof DOMParser=DOMParser):Pars
      if(!rest&&!pitch)continue;
      const step=octave*7+['C','D','E','F','G','A','B'].indexOf(letter);if(step<0||step>70)throw Error('음높이를 읽지 못했습니다.');
      const ties=children(node,'tie');
-     notes.push({id:'xml-'+index,step,beat:start,dur,hand:staff>1?1:Math.min(1,partIndex),alt:number(pitch,'alter',0),rest,sourceIndex:index,part:partIndex,staff,tieStart:ties.some(t=>t.getAttribute('type')==='start'),tieStop:ties.some(t=>t.getAttribute('type')==='stop')});
+     notes.push({id:'xml-'+index,step,beat:start,dur,hand:staff>1?1:Math.min(1,partIndex),alt:number(pitch,'alter',0),rest,sourceIndex:index,finger:node.getElementsByTagName('fingering')[0]?.textContent||'',part:partIndex,staff,tieStart:ties.some(t=>t.getAttribute('type')==='start'),tieStop:ties.some(t=>t.getAttribute('type')==='stop')});
     }
    }
    return{notes,end,beats,beatType,hasTime,pageStart:children(measure,'print').some(p=>p.getAttribute('new-page')==='yes'),implicit:measure.getAttribute('implicit')==='yes',number:measure.getAttribute('number')||''};

@@ -41,7 +41,7 @@ export class PianoPlayer{
   const context=await this.unlock();if(run!==this.generation||this.disposed)return false;
   const seconds=60/bpm,countIn=options.countIn??0,countUnit=options.countUnit??1,start=context.currentTime+.08,countEnd=start+countIn*seconds,length=to-from;
   const events=[...selected.map(n=>({beat:n.beat-from,note:n as PlayNote|null,accent:false})),...(options.metronome?(options.clicks??[]).filter(c=>c.beat>=from&&c.beat<to).map(c=>({beat:c.beat-from,note:null,accent:c.accent})):[])].sort((a,b)=>a.beat-b.beat);
-  let index=0,cycle=0,countIndex=0,lastUI=-Infinity;const samples=new Float32Array(256);this.isPlaying=true;this.callbacks.onBeat(from);this.callbacks.onStatus(countIn?'시작 카운트 중…':'오디오 연결됨 · 재생 중');
+  let index=0,cycle=0,countIndex=0,lastUI=-Infinity;const samples=new Float32Array(256);this.isPlaying=true;this.callbacks.onBeat(countIn?-1:from);this.callbacks.onStatus(countIn?'시작 카운트 중…':'오디오 연결됨 · 재생 중');
   const click=(time:number,accent:boolean)=>{let release:()=>void;const clean=()=>{release();this.releases.delete(clean)};release=schedulePianoNote(context,this.compressor!,accent?1400:950,time,.035,()=>this.releases.delete(clean));this.releases.add(clean)};
   const tick=()=>{
    if(run!==this.generation||context.state!=='running')return;
@@ -54,7 +54,7 @@ export class PianoPlayer{
     if(event.note){if(time+event.note.dur*seconds<now)continue;let release:()=>void;const clean=()=>{release();this.releases.delete(clean)};release=schedulePianoNote(context,this.compressor!,noteFrequency(event.note),time,event.note.dur*seconds,()=>this.releases.delete(clean));this.releases.add(clean)}
     else if(time>=now-.05)click(time,event.accent);
    }
-   if(now-lastUI>=.08){this.callbacks.onBeat(from+(position<0?0:options.loop?position%length:Math.min(length,position)));this.analyser?.getFloatTimeDomainData(samples);let peak=0;for(const sample of samples)peak=Math.max(peak,Math.abs(sample));this.callbacks.onLevel(Math.min(1,peak*3));lastUI=now;if(position>=0)this.callbacks.onStatus(this.volume===0?'음량이 0%입니다. 음량을 올려 주세요.':options.loop?'구간 반복 재생 중':'오디오 연결됨 · 재생 중')}
+   if(now-lastUI>=.08){this.callbacks.onBeat(position<0?-1:from+(options.loop?position%length:Math.min(length,position)));this.analyser?.getFloatTimeDomainData(samples);let peak=0;for(const sample of samples)peak=Math.max(peak,Math.abs(sample));this.callbacks.onLevel(Math.min(1,peak*3));lastUI=now;if(position>=0)this.callbacks.onStatus(this.volume===0?'음량이 0%입니다. 음량을 올려 주세요.':options.loop?'구간 반복 재생 중':'오디오 연결됨 · 재생 중')}
    if(!options.loop&&position>length+.4){this.stop(false);this.callbacks.onLevel(0);this.callbacks.onStatus('재생 완료');this.callbacks.onEnd()}
   };
   tick();this.timer=setInterval(tick,25);return true;

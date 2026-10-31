@@ -63,6 +63,13 @@ Checks: node tests/piano-player.test.cjs and node tests/page-follow.test.cjs. Th
 
 재생 영역에서 양손/오른손/왼손, 원래 템포의 25~150% 속도, 시작 전 한 마디 카운트, 메트로놈을 선택할 수 있습니다. 구간 반복을 켜고 시작·끝 마디를 정하면 해당 구간을 정지할 때까지 반복합니다. 반복 위치에 맞춰 악보 페이지도 되돌아갑니다. 시작 카운트와 메트로놈은 마디의 박자표를 따르며, 설정은 재생을 정지한 뒤 바꿀 수 있습니다. 실제 재생 속도는 원래 BPM × 속도 비율입니다.
 
+## 악보 보관함 · 운지/메모 · 건반
+
+- 악보 보관함은 IndexedDB에 곡별 악보와 원본 이미지/PDF Blob을 저장합니다. 새 곡 저장, 명시적인 덮어쓰기, 제목 검색, 열기와 삭제를 지원합니다. 같은 기기/브라우저에서 유지되며 계정 간 동기화는 제공하지 않습니다. 브라우저 데이터 삭제 전에 JSON/MusicXML 파일도 보관하세요. 전체 초기화는 현재 작업만 비우며 보관한 곡은 유지합니다.
+- ‘손가락 번호 · 메모’에서 마디를 선택하고 음표별 1~5번 운지 및 마디 메모(최대 200자)를 입력합니다. 직접 작성한 악보는 JSON에, 가져온 악보는 MusicXML 기술 기호와 방향 텍스트에 반영하며 이미지 내보내기에도 포함됩니다.
+- 재생 건반은 88건반(A0~C8)에서 오른손(녹색), 왼손(파란색), 같은 음의 양손(보라색)을 표시합니다. 화음·임시표·붙임줄·손 선택을 반영하고 시작 카운트 및 정지 중에는 강조하지 않습니다.
+- 추가 검증: node tests/library-annotations.test.cjs 및 node tests/studio-library.test.cjs. 테스트는 임시 IndexedDB 및 DOM에서 실행하며 실제 브라우저의 저장된 곡을 변경하지 않습니다.
+
 ## GitHub source backup
 
-This is the current authored source snapshot from Sites commit fa9e5ada7caaec99c2e1f864e3d7613c639ca98b. Model binaries, private test images, generated builds and credentials are excluded. The model preparation script restores the exact checkpoint assets required for browser recognition. The existing Sites project ID in .openai/hosting.json is retained for deployment continuity.
+This is the current authored source snapshot from Sites commit 1c1be7fdb023b1214e3201bdac75068ee9e0e05a. Model binaries, private test images, generated builds and credentials are excluded. The model preparation script restores the exact checkpoint assets required for browser recognition. The existing Sites project ID in .openai/hosting.json is retained for deployment continuity.
