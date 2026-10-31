@@ -6,8 +6,10 @@ export function midiNumber(n:{step:number;alt:number}){return (Math.floor(n.step
 export function activeKeys(notes:ScoreNote[],beat:number,hand:'both'|'right'|'left'){
  const result=new Map<number,Set<number>>();for(const n of notes){if(n.rest||beat<n.beat||beat>=n.beat+n.dur||(hand!=='both'&&n.hand!==(hand==='right'?0:1)))continue;const midi=midiNumber(n);if(!result.has(midi))result.set(midi,new Set());result.get(midi)!.add(n.hand)}return result;
 }
+export function keyTimeline(notes:ScoreNote[]){const ordered=[...notes].sort((a,b)=>a.beat-b.beat);let end=0;return{notes:ordered,ends:ordered.map(n=>end=Math.max(end,n.beat+n.dur))}}
+export function activeTimeline(timeline:ReturnType<typeof keyTimeline>,beat:number,hand:'both'|'right'|'left'){let low=0,high=timeline.notes.length;while(low<high){const m=(low+high)>>>1;if(timeline.notes[m].beat<=beat)low=m+1;else high=m}let start=low;while(start>0&&timeline.ends[start-1]>beat)start--;return activeKeys(timeline.notes.slice(start,low),beat,hand)}
 export default function Keyboard({notes,beat,hand,playing}:{notes:ScoreNote[];beat:number;hand:'both'|'right'|'left';playing:boolean}){
- const merged=useMemo(()=>playbackNotes(notes),[notes]),active=activeKeys(merged,playing?beat:-1,hand),scroll=useRef<HTMLDivElement>(null),last=useRef(-1);
+ const timeline=useMemo(()=>keyTimeline(playbackNotes(notes)),[notes]),active=activeTimeline(timeline,playing?beat:-1,hand),scroll=useRef<HTMLDivElement>(null),last=useRef(-1);
  const white=Array.from({length:88},(_,i)=>i+21).filter(n=>![1,3,6,8,10].includes(n%12)),label=(m:number)=>['도','도♯','레','레♯','미','파','파♯','솔','솔♯','라','라♯','시'][m%12]+(Math.floor(m/12)-1);
  useEffect(()=>{const target=active.size?Math.min(...active.keys()):60;if(target===last.current)return;last.current=target;const key=scroll.current?.querySelector(`[data-midi="${target}"]`) as HTMLElement|null;if(key&&scroll.current){const host=scroll.current;if(key.offsetLeft<host.scrollLeft||key.offsetLeft+key.offsetWidth>host.scrollLeft+host.clientWidth)host.scrollLeft=key.offsetLeft-host.clientWidth/2}},[beat,notes,playing,hand]);
  const color=(m:number)=>active.has(m)?active.get(m)!.size>1?'both':active.get(m)!.has(0)?'right':'left':'';

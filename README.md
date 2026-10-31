@@ -53,7 +53,7 @@ Additional checks:
 
 ## Audio playback and page following
 
-Playback uses one reusable AudioContext, verifies that the context is running after a user gesture, and reports blocked/interrupted output instead of silently advancing. Notes are scheduled in a 700ms look-ahead window; volume, an output-level meter and a test-tone button are provided. The sound is synthesized. Invalid note times are reported explicitly.
+Playback uses one reusable AudioContext, verifies that the context is running after a user gesture, and reports blocked/interrupted output instead of silently advancing. The selected passage is rendered before playback with OfflineAudioContext and played by a native AudioBufferSourceNode, including native looping. JavaScript timers update the display only; delayed layout/cursor updates cannot skip scheduled notes. Volume, an output-level meter and a test-tone button are provided. The sound is synthesized. Invalid note times are reported explicitly.
 
 Imported scores render as A4 pages with previous/next and a page selector. Only the selected page is displayed. Automatic page following uses the audio clock and the actual engraved measure-to-page layout, mapped back to the playback timeline. Cursor updates move forward incrementally and align underfull measures to avoid timing drift. Manual page navigation during playback disables following until it is re-enabled. Original reference images also show one page at a time and follow source-page markers during playback. Image export still saves all pages.
 
@@ -70,6 +70,14 @@ Checks: node tests/piano-player.test.cjs and node tests/page-follow.test.cjs. Th
 - 재생 건반은 88건반(A0~C8)에서 오른손(녹색), 왼손(파란색), 같은 음의 양손(보라색)을 표시합니다. 화음·임시표·붙임줄·손 선택을 반영하고 시작 카운트 및 정지 중에는 강조하지 않습니다.
 - 추가 검증: node tests/library-annotations.test.cjs 및 node tests/studio-library.test.cjs. 테스트는 임시 IndexedDB 및 DOM에서 실행하며 실제 브라우저의 저장된 곡을 변경하지 않습니다.
 
+## 연습 위치 기억과 악보 편집 확장
+
+- 곡 ID별로 마지막 박자/마디, 악보 페이지, BPM, 속도 비율, 손 선택, 반복 범위, 메트로놈과 카운트 설정을 기억합니다. 2초 주기와 정지/페이지 종료 시 작은 위치 정보만 저장합니다. 같은 브라우저에서 다시 열면 복원되며 ‘이어 재생’으로 마지막 위치부터 재생합니다. 반복 모드에서 이어 재생하면 저장된 반복 구간의 시작부터 재생합니다.
+- ‘음표 · 쉼표 · 화음’에서 음높이/임시표, 32분음표~겹온음표 및 점음표 길이, 음표/쉼표 전환, 화음 추가/개별 음 삭제를 지원합니다. 화음 전체의 길이를 함께 바꾸며 짧아진 자리는 쉼표로 채웁니다. 늘릴 때는 뒤의 쉼표를 사용하고 소리 나는 음과의 겹침이나 마디 초과를 거부합니다. 편집 시 관련 붙임줄을 정리하고, 다른 손/성부의 시작 시각, 박자표, 원본 지시문을 보존합니다. 수정은 실행 취소할 수 있습니다.
+- 기존 재생 버벅임은 0.7초 예약 간격보다 UI 작업이 늦어지면 지난 음을 건너뛰는 방식에서 재현했습니다(2초 지연에 4음 중 1음 누락). 지금은 음원을 먼저 준비해 오디오 장치에서 연속 재생하고, XML 파싱/커서/건반/직접 작성 악보 갱신도 캐시해 화면 부하를 줄입니다.
+- 음원은 합성 음색이며 22,050Hz 모노로 준비합니다. 메모리 사용을 제한하기 위해 한 번에 준비하는 구간은 카운트 포함 20분까지입니다. 긴 악보나 아주 느린 속도는 반복 구간을 나누어 사용하세요. 재생 준비 중 다시 재생 버튼을 누르면 취소할 수 있습니다.
+- 검증: node tests/score-edit.test.cjs (성부/양손/쉼표/화음/길이/분해능/붙임줄/위치 저장), node tests/piano-player.test.cjs (실제 PCM, UI 지연, 네이티브 반복), node tests/studio-library.test.cjs (실제 React 컨트롤, 새로고침 후 속도·위치 복원, 음표 편집과 실행 취소).
+
 ## GitHub source backup
 
-This is the current authored source snapshot from Sites commit 1c1be7fdb023b1214e3201bdac75068ee9e0e05a. Model binaries, private test images, generated builds and credentials are excluded. The model preparation script restores the exact checkpoint assets required for browser recognition. The existing Sites project ID in .openai/hosting.json is retained for deployment continuity.
+This is the current authored source snapshot from Sites commit 675bf265e148c1793ec1b70e77531b2ec14c9298. Model binaries, private test images, generated builds and credentials are excluded. The model preparation script restores the exact checkpoint assets required for browser recognition. The existing Sites project ID in .openai/hosting.json is retained for deployment continuity.

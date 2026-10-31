@@ -1,4 +1,4 @@
-export type XmlNote={id:string;step:number;beat:number;dur:number;hand:number;alt:number;rest:boolean;sourceIndex:number;finger?:string;tieStart?:boolean;tieStop?:boolean;part:number;staff:number};
+export type XmlNote={id:string;step:number;beat:number;dur:number;hand:number;alt:number;rest:boolean;sourceIndex:number;finger?:string;tieStart?:boolean;tieStop?:boolean;part:number;staff:number;voice:string};
 export type Measure={start:number;length:number;beats:number;beatType:number;number:string;pageStart?:boolean};
 export type ParsedScore={title:string;notes:XmlNote[];bpm:number;meter:number;bars:number;measures:Measure[];xml:string};
 const child=(e:Element,name:string)=>Array.from(e.children||e.childNodes).find((v):v is Element=>v.nodeType===1&&(v as Element).tagName===name);
@@ -31,7 +31,7 @@ export function parseMusicXML(xml:string,Parser:typeof DOMParser=DOMParser):Pars
      if(!rest&&!pitch)continue;
      const step=octave*7+['C','D','E','F','G','A','B'].indexOf(letter);if(step<0||step>70)throw Error('음높이를 읽지 못했습니다.');
      const ties=children(node,'tie');
-     notes.push({id:'xml-'+index,step,beat:start,dur,hand:staff>1?1:Math.min(1,partIndex),alt:number(pitch,'alter',0),rest,sourceIndex:index,finger:node.getElementsByTagName('fingering')[0]?.textContent||'',part:partIndex,staff,tieStart:ties.some(t=>t.getAttribute('type')==='start'),tieStop:ties.some(t=>t.getAttribute('type')==='stop')});
+     notes.push({id:'xml-'+index,step,beat:start,dur,hand:staff>1?1:Math.min(1,partIndex),alt:number(pitch,'alter',0),rest,sourceIndex:index,finger:node.getElementsByTagName('fingering')[0]?.textContent||'',part:partIndex,staff,voice:text(node,'voice','1'),tieStart:ties.some(t=>t.getAttribute('type')==='start'),tieStop:ties.some(t=>t.getAttribute('type')==='stop')});
     }
    }
    return{notes,end,beats,beatType,hasTime,pageStart:children(measure,'print').some(p=>p.getAttribute('new-page')==='yes'),implicit:measure.getAttribute('implicit')==='yes',number:measure.getAttribute('number')||''};
@@ -45,13 +45,13 @@ export function parseMusicXML(xml:string,Parser:typeof DOMParser=DOMParser):Pars
   measures.push({start,length,beats:base.beats,beatType:base.beatType,number:base.number||String(i+1),pageStart:i===0||present.some(p=>p.pageStart)});
   for(const p of present)for(const n of p.notes)notes.push({...n,beat:n.beat+start});start+=length;
  }
- if(!notes.some(n=>!n.rest))throw Error('재생 가능한 음표를 인식하지 못했습니다. 기존 악보를 유지합니다.');
+ if(!notes.length)throw Error('음표나 쉼표가 없는 악보입니다.');
  return{title:doc.getElementsByTagName('work-title')[0]?.textContent||doc.getElementsByTagName('movement-title')[0]?.textContent||'가져온 악보',notes,bpm,meter:measures[0]?.length||4,bars:count,measures,xml};
 }
-export function playbackNotes<T extends {step:number;alt:number;beat:number;dur:number;hand:number;rest:boolean;tieStart?:boolean;tieStop?:boolean;part?:number;staff?:number}>(notes:T[]):T[]{
+export function playbackNotes<T extends {step:number;alt:number;beat:number;dur:number;hand:number;rest:boolean;tieStart?:boolean;tieStop?:boolean;part?:number;staff?:number;voice?:string}>(notes:T[]):T[]{
  const result:T[]=[],pending=new Map<string,T>();
  for(const n of [...notes].sort((a,b)=>a.beat-b.beat)){
-  if(n.rest)continue;const key=[n.part??n.hand,n.staff??n.hand,n.step,n.alt].join(':');const previous=pending.get(key);
+  if(n.rest)continue;const key=[n.part??n.hand,n.staff??n.hand,n.voice??'1',n.step,n.alt].join(':');const previous=pending.get(key);
   if(n.tieStop&&previous&&Math.abs(previous.beat+previous.dur-n.beat)<.001){previous.dur+=n.dur;if(!n.tieStart)pending.delete(key);continue}
   const copy={...n};result.push(copy);if(n.tieStart)pending.set(key,copy);else pending.delete(key);
  }

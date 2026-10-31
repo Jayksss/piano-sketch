@@ -39,7 +39,7 @@ export default function RecognizeImage({onImport,onClose,initialFiles}:{onImport
      else if(data.stage==='retry')Message('모델 다운로드 연결을 재시도하고 있습니다…');
     }else if(data.type==='ready'){await sendPage();
     }else if(data.type==='result'){
-     if(data.id!==current+1)return;parseMusicXML(data.xml);results.push(data.xml);status(current,'완료');
+     if(data.id!==current+1)return;if(!parseMusicXML(data.xml).notes.some(n=>!n.rest))throw Error('재생 가능한 음표를 인식하지 못했습니다. 기존 악보를 유지합니다.');results.push(data.xml);status(current,'완료');
      if(current+1<files.length){current++;await sendPage()}
      else{Message('파일명 순서로 악보를 연결하고 있습니다…');const combined=mergeScorePages(results);if(!valid())return;onImport(combined,files[0].name.replace(/\.[^.]+$/,''),files);Busy(false);w.terminate();worker.current=null}
     }else if(data.type==='error')fail('변환 실패: '+data.msg);
