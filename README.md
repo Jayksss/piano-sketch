@@ -86,6 +86,10 @@ Checks: node tests/piano-player.test.cjs and node tests/page-follow.test.cjs. Th
 
 기존 4종에 문라이트(부드러운 발라드), 벨벳 그랜드(풍성한 배음), 별빛 셀레스타(영롱한 오르골), 오로라(느린 어택과 은은한 코러스)를 더해 총 8종입니다. 모두 직접 합성한 음색입니다. 음색 미리 듣기는 같은 짧은 창작 멜로디와 왼손 반주를 사용합니다. 기존 실시간 재생 엔진은 그대로 유지합니다.
 
+## 악보 하단 여백
+
+A4 기준 페이지 구분과 마디 배치는 유지하면서 SVG의 실제 그려진 영역 아래에 28px 여유만 남깁니다. 낮은 음표·페달·가사 등을 포함한 전체 경계를 사용하며, 화면과 PNG 내보내기에 동일하게 적용합니다. 폭이나 악보 좌표는 바꾸지 않아 재생 커서와 페이지 따라가기는 그대로 동작합니다. 경계를 읽을 수 없는 경우 원래 크기를 유지합니다. 검증: node tests/compact-score-page.test.cjs.
+
 ## GitHub source backup
 
-This is the current authored source snapshot from Sites commit f54c90c597dc559c1b6ac8e25ffaf0c4f9357dd0. Model binaries, private test images, generated builds and credentials are excluded. The model preparation script restores the exact checkpoint assets required for browser recognition. The existing Sites project ID in .openai/hosting.json is retained for deployment continuity.
+This is the current authored source snapshot from Sites commit 0b7d868b50b55fbbcacc32ea2af2e3fe9065a68f. Model binaries, private test images, generated builds and credentials are excluded. The model preparation script restores the exact checkpoint assets required for browser recognition. The existing Sites project ID in .openai/hosting.json is retained for deployment continuity.
