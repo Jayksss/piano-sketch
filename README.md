@@ -59,6 +59,10 @@ Imported scores render as A4 pages with previous/next and a page selector. Only 
 
 Checks: node tests/piano-player.test.cjs and node tests/page-follow.test.cjs. The PCM render test verifies a finite, non-zero audible waveform and a silent release tail; it does not assert the user device or browser tab is unmuted.
 
+## 연습 도구
+
+재생 영역에서 양손/오른손/왼손, 원래 템포의 25~150% 속도, 시작 전 한 마디 카운트, 메트로놈을 선택할 수 있습니다. 구간 반복을 켜고 시작·끝 마디를 정하면 해당 구간을 정지할 때까지 반복합니다. 반복 위치에 맞춰 악보 페이지도 되돌아갑니다. 시작 카운트와 메트로놈은 마디의 박자표를 따르며, 설정은 재생을 정지한 뒤 바꿀 수 있습니다. 실제 재생 속도는 원래 BPM × 속도 비율입니다.
+
 ## GitHub source backup
 
-This is the current authored source snapshot from Sites commit ffb55a36f71753c942cb4deb0db2e4cdf914e10b. Model binaries, private test images, generated builds and credentials are excluded. The model preparation script restores the exact checkpoint assets required for browser recognition. The existing Sites project ID in .openai/hosting.json is retained for deployment continuity.
+This is the current authored source snapshot from Sites commit fa9e5ada7caaec99c2e1f864e3d7613c639ca98b. Model binaries, private test images, generated builds and credentials are excluded. The model preparation script restores the exact checkpoint assets required for browser recognition. The existing Sites project ID in .openai/hosting.json is retained for deployment continuity.

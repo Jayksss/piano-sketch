@@ -11,6 +11,10 @@ export function schedulePianoNote(context:BaseAudioContext,destination:AudioNode
  const oscillators=[1,2,3].map((harmonic,index)=>{const oscillator=context.createOscillator(),mix=context.createGain();oscillator.type='sine';oscillator.frequency.setValueAtTime(frequency*harmonic,start);mix.gain.value=[1,.23,.07][index];oscillator.connect(mix);mix.connect(gain);oscillator.start(start);oscillator.stop(start+length+.2);return{oscillator,mix}});
  let released=false;const release=()=>{if(released)return;released=true;for(const {oscillator,mix} of oscillators){try{oscillator.stop()}catch{}oscillator.disconnect();mix.disconnect()}gain.disconnect();onEnded()};oscillators[0].oscillator.onended=release;return release;
 }
+export type PracticeOptions={start?:number;end?:number;loop?:boolean;hand?:'both'|'right'|'left';metronome?:boolean;countIn?:number;countUnit?:number;clicks?:{beat:number;accent:boolean}[]};
+export function practiceNotes(notes:readonly PlayNote[],start:number,end:number,hand:PracticeOptions['hand']='both'){
+ return playbackNotes([...notes]).filter(n=>hand==='both'||n.hand===(hand==='right'?0:1)).filter(n=>n.beat<end&&n.beat+n.dur>start).map(n=>({...n,beat:Math.max(start,n.beat),dur:Math.min(end,n.beat+n.dur)-Math.max(start,n.beat)}));
+}
 type Callbacks={onBeat:(beat:number)=>void;onEnd:()=>void;onStatus:(message:string)=>void;onLevel:(level:number)=>void};
 export class PianoPlayer{
  private context:AudioContext|null=null;private master:GainNode|null=null;private compressor:DynamicsCompressorNode|null=null;private analyser:AnalyserNode|null=null;
@@ -26,20 +30,32 @@ export class PianoPlayer{
   try{await Promise.race([context.resume(),new Promise<never>((_,reject)=>{timeout=setTimeout(()=>reject(Error('소리 재생이 허용되지 않았습니다. 브라우저의 탭 음소거·사이트 소리 설정을 확인하고 재생을 다시 눌러 주세요.')),2000)})])}finally{clearTimeout(timeout)}
   if(context.state!=='running')throw Error('오디오 연결이 중단됐습니다. 브라우저의 소리 설정을 확인해 주세요.');return context;
  }
- async play(notes:readonly PlayNote[],bpm:number):Promise<boolean>{
+ async play(notes:readonly PlayNote[],bpm:number,options:PracticeOptions={}):Promise<boolean>{
   this.stop(false);const run=++this.generation;this.callbacks.onStatus('오디오 연결 중…');
   if(!(Number.isFinite(bpm)&&bpm>0&&bpm<=400))throw Error('템포가 올바르지 않습니다.');
   const source=notes.filter(n=>!n.rest);if(!source.length)throw Error('재생할 음표가 없습니다.');
   for(const n of notes){if(!Number.isFinite(n.beat)||n.beat<0||!Number.isFinite(n.dur)||n.dur<=0)throw Error('음표의 재생 위치 또는 길이가 올바르지 않습니다. 인식 결과를 확인해 주세요.');if(!n.rest)noteFrequency(n)}
-  const sequence=playbackNotes([...notes]).sort((a,b)=>a.beat-b.beat),context=await this.unlock();if(run!==this.generation||this.disposed)return false;
-  const seconds=60/bpm,start=context.currentTime+.08,end=Math.max(...notes.map(n=>n.beat+n.dur));let index=0,lastUI=-Infinity;const samples=new Float32Array(256);this.isPlaying=true;this.callbacks.onBeat(0);this.callbacks.onStatus(this.volume===0?'음량이 0%입니다. 음량을 올려 주세요.':'오디오 연결됨 · 재생 중');
+  const from=options.start??0,to=options.end??Math.max(...notes.map(n=>n.beat+n.dur));
+  if(!Number.isFinite(from)||!Number.isFinite(to)||from<0||to<=from)throw Error('반복 구간을 확인해 주세요.');
+  const selected=practiceNotes(notes,from,to,options.hand??'both');if(!selected.length)throw Error('선택한 구간과 손에 재생할 음표가 없습니다.');
+  const context=await this.unlock();if(run!==this.generation||this.disposed)return false;
+  const seconds=60/bpm,countIn=options.countIn??0,countUnit=options.countUnit??1,start=context.currentTime+.08,countEnd=start+countIn*seconds,length=to-from;
+  const events=[...selected.map(n=>({beat:n.beat-from,note:n as PlayNote|null,accent:false})),...(options.metronome?(options.clicks??[]).filter(c=>c.beat>=from&&c.beat<to).map(c=>({beat:c.beat-from,note:null,accent:c.accent})):[])].sort((a,b)=>a.beat-b.beat);
+  let index=0,cycle=0,countIndex=0,lastUI=-Infinity;const samples=new Float32Array(256);this.isPlaying=true;this.callbacks.onBeat(from);this.callbacks.onStatus(countIn?'시작 카운트 중…':'오디오 연결됨 · 재생 중');
+  const click=(time:number,accent:boolean)=>{let release:()=>void;const clean=()=>{release();this.releases.delete(clean)};release=schedulePianoNote(context,this.compressor!,accent?1400:950,time,.035,()=>this.releases.delete(clean));this.releases.add(clean)};
   const tick=()=>{
-   if(run!==this.generation)return;
-   if(context.state!=='running')return;
-   const now=context.currentTime,position=(now-start)/seconds;
-   while(index<sequence.length&&start+sequence[index].beat*seconds<now+.7){const n=sequence[index++];if(start+(n.beat+n.dur)*seconds<now)continue;let release:()=>void;const clean=()=>{release();this.releases.delete(clean)};release=schedulePianoNote(context,this.compressor!,noteFrequency(n),start+n.beat*seconds,n.dur*seconds,()=>this.releases.delete(clean));this.releases.add(clean)}
-   if(now-lastUI>=.08){this.callbacks.onBeat(Math.max(0,position));this.analyser?.getFloatTimeDomainData(samples);let peak=0;for(const sample of samples)peak=Math.max(peak,Math.abs(sample));this.callbacks.onLevel(Math.min(1,peak*3));lastUI=now}
-   if(position>end+.4){this.stop(false);this.callbacks.onLevel(0);this.callbacks.onStatus('재생 완료');this.callbacks.onEnd()}
+   if(run!==this.generation||context.state!=='running')return;
+   const now=context.currentTime,position=(now-countEnd)/seconds;
+   while(countIndex*countUnit<countIn&&start+countIndex*countUnit*seconds<now+.7){click(start+countIndex*countUnit*seconds,countIndex===0);countIndex++}
+   let scheduled=0;
+   while(events.length&&scheduled++<10000){
+    if(index>=events.length){if(!options.loop)break;index=0;cycle++}
+    const event=events[index],time=countEnd+(cycle*length+event.beat)*seconds;if(time>=now+.7)break;index++;
+    if(event.note){if(time+event.note.dur*seconds<now)continue;let release:()=>void;const clean=()=>{release();this.releases.delete(clean)};release=schedulePianoNote(context,this.compressor!,noteFrequency(event.note),time,event.note.dur*seconds,()=>this.releases.delete(clean));this.releases.add(clean)}
+    else if(time>=now-.05)click(time,event.accent);
+   }
+   if(now-lastUI>=.08){this.callbacks.onBeat(from+(position<0?0:options.loop?position%length:Math.min(length,position)));this.analyser?.getFloatTimeDomainData(samples);let peak=0;for(const sample of samples)peak=Math.max(peak,Math.abs(sample));this.callbacks.onLevel(Math.min(1,peak*3));lastUI=now;if(position>=0)this.callbacks.onStatus(this.volume===0?'음량이 0%입니다. 음량을 올려 주세요.':options.loop?'구간 반복 재생 중':'오디오 연결됨 · 재생 중')}
+   if(!options.loop&&position>length+.4){this.stop(false);this.callbacks.onLevel(0);this.callbacks.onStatus('재생 완료');this.callbacks.onEnd()}
   };
   tick();this.timer=setInterval(tick,25);return true;
  }
